@@ -148,18 +148,44 @@ public class CollegeDetailsDto
 
 public class CreateCollegeWorkflowRequest
 {
+    [Required]
+    [MaxLength(50, ErrorMessage = "College code must not exceed 50 characters.")]
     public string TenantCode { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(255, ErrorMessage = "College full name must not exceed 255 characters.")]
     public string Name { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(255, ErrorMessage = "College slug must not exceed 255 characters.")]
     public string Slug { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(255, ErrorMessage = "Primary domain must not exceed 255 characters.")]
     public string PrimaryDomain { get; set; } = string.Empty;
+
+    [MaxLength(100)]
     public string? DatabaseName { get; set; }
+
     public Guid? DefaultThemeId { get; set; }
+
+    [MaxLength(50)]
     public string? TemplateCode { get; set; } = "ENGINEERING_MODERN";
+
+    [MaxLength(50)]
     public string? LoginTemplate { get; set; } = "template2";
+
     public List<string>? EnabledFeatures { get; set; }
+
+    [MaxLength(100, ErrorMessage = "Admin username must not exceed 100 characters.")]
     public string AdminUsername { get; set; } = string.Empty;
+
+    [MaxLength(255, ErrorMessage = "Admin email must not exceed 255 characters.")]
     public string AdminEmail { get; set; } = string.Empty;
+
+    [MaxLength(255, ErrorMessage = "Admin full name must not exceed 255 characters.")]
     public string AdminFullName { get; set; } = string.Empty;
+
     public string AdminPassword { get; set; } = "Admin@123";
 }
 
@@ -240,11 +266,22 @@ public class TemplatePreviewDto
 
 public class UpdateCollegeRequest
 {
+    [Required]
+    [MaxLength(255, ErrorMessage = "College full name must not exceed 255 characters.")]
     public string Name { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(255, ErrorMessage = "College slug must not exceed 255 characters.")]
     public string Slug { get; set; } = string.Empty;
+
     public Guid? DefaultThemeId { get; set; }
+
+    [MaxLength(50)]
     public string? LoginTemplate { get; set; }
+
+    [MaxLength(50)]
     public string? TemplateCode { get; set; }
+
     public string? AdminPassword { get; set; }
 }
 

@@ -4,6 +4,7 @@ using CollegeWebsitePlatform.Application.Common.Interfaces;
 using CollegeWebsitePlatform.Application.Interfaces;
 using CollegeWebsitePlatform.Application.Services;
 using CollegeWebsitePlatform.Infrastructure.Authentication;
+using CollegeWebsitePlatform.Infrastructure.CustomPageEditor;
 using CollegeWebsitePlatform.Infrastructure.Persistence;
 using CollegeWebsitePlatform.Infrastructure.Persistence.Npgsql;
 using CollegeWebsitePlatform.Infrastructure.Provisioning;
@@ -125,6 +126,7 @@ try
 
     // ─── 5. Provisioning Service (Phase 4) ───────────────────────────────────────────────────────
     builder.Services.AddScoped<ITenantProvisioningService, TenantProvisioningService>();
+    builder.Services.AddCustomPageEditorModule();
 
     // ─── 6. Permission-Based Authorization (Phase 5) ─────────────────────────────────────────────
     builder.Services.AddScoped<TenantAuthorizationFilter>();
@@ -277,6 +279,11 @@ try
             diagnosticContext.Set("CorrelationId", httpContext.Items["CorrelationId"]?.ToString() ?? string.Empty);
         };
     });
+
+Console.WriteLine("##############################################");
+Console.WriteLine("Swagger URL: http://localhost:5189/swagger");
+Console.WriteLine("##############################################");
+
 
     app.UseCors("AllowDynamicLocalhost");                  // 4. CORS
 

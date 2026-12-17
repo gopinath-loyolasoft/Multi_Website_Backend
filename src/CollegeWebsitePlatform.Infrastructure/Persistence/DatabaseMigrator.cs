@@ -189,8 +189,8 @@ public static class DatabaseMigrator
         CREATE TABLE IF NOT EXISTS tenants (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             tenant_code VARCHAR(50) UNIQUE NOT NULL,
-            name VARCHAR(150) NOT NULL,
-            slug VARCHAR(100) UNIQUE NOT NULL,
+            name VARCHAR(255) NOT NULL,
+            slug VARCHAR(255) UNIQUE NOT NULL,
             db_connection_string TEXT NOT NULL,
             status VARCHAR(50) NOT NULL DEFAULT 'ACTIVE',
             default_theme_id UUID NULL,
@@ -230,7 +230,7 @@ public static class DatabaseMigrator
             username VARCHAR(100) UNIQUE NOT NULL,
             email VARCHAR(255) UNIQUE NOT NULL,
             password_hash VARCHAR(255) NOT NULL,
-            full_name VARCHAR(150) NOT NULL,
+            full_name VARCHAR(255) NOT NULL,
             role VARCHAR(50) NOT NULL DEFAULT 'CollegeAdmin',
             is_active BOOLEAN NOT NULL DEFAULT TRUE,
             created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -378,7 +378,12 @@ public static class DatabaseMigrator
         ALTER TABLE roles ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE NULL;
 
         ALTER TABLE tenant_database_registry ADD COLUMN IF NOT EXISTS is_deleted BOOLEAN NOT NULL DEFAULT FALSE;
-        ALTER TABLE tenant_database_registry ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE NULL;";
+        ALTER TABLE tenant_database_registry ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE NULL;
+
+        -- Widen college identity & admin full_name columns to support longer institution names
+        ALTER TABLE tenants ALTER COLUMN name TYPE VARCHAR(255);
+        ALTER TABLE tenants ALTER COLUMN slug TYPE VARCHAR(255);
+        ALTER TABLE users ALTER COLUMN full_name TYPE VARCHAR(255);";
 
         await conn.ExecuteAsync(migrationSql);
     }
@@ -635,7 +640,7 @@ public static class DatabaseMigrator
 
         CREATE TABLE IF NOT EXISTS tenant_settings (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-            site_name VARCHAR(200) NOT NULL,
+            site_name VARCHAR(300) NOT NULL,
             tagline VARCHAR(300),
             logo_url VARCHAR(500),
             contact_email VARCHAR(150),
@@ -880,6 +885,7 @@ public static class DatabaseMigrator
         -- =========================================================================
 
         -- 1. Departments Rich Content Extensions
+        ALTER TABLE tenant_settings ALTER COLUMN site_name TYPE VARCHAR(300);
         ALTER TABLE departments ADD COLUMN IF NOT EXISTS slug VARCHAR(150);
         ALTER TABLE departments ADD COLUMN IF NOT EXISTS vision_mission TEXT;
         ALTER TABLE departments ADD COLUMN IF NOT EXISTS hod_message TEXT;
@@ -1073,6 +1079,7 @@ public static class DatabaseMigrator
         WHERE NOT EXISTS (SELECT 1 FROM popup_announcements);";
 
         await conn.ExecuteAsync(migrationSql);
+        await CollegeWebsitePlatform.Infrastructure.CustomPageEditor.Persistence.CustomPageSchemaMigrator.MigrateAsync(conn);
     }
 
     public static async Task<string> ProvisionTenantDatabaseAsync(
