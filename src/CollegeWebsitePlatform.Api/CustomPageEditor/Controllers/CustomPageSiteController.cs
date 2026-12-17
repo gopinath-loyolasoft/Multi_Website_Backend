@@ -28,11 +28,16 @@ public class CustomPageSiteController : ControllerBase
         var isAuthorizedAdminPreview = false;
         if (preview && User.Identity?.IsAuthenticated == true)
         {
-            isAuthorizedAdminPreview = User.HasClaim("permission", PermissionCodes.PageView)
-                || User.HasClaim("permission", PermissionCodes.PageManage)
-                || User.HasClaim("permission", PermissionCodes.PagePublish)
-                || User.IsInRole("CollegeAdmin")
-                || User.IsInRole("SuperAdmin");
+            var perms = User.FindAll("permissions")
+                .SelectMany(c => c.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            isAuthorizedAdminPreview = perms.Contains(PermissionCodes.PageView)
+                || perms.Contains(PermissionCodes.PageManage)
+                || perms.Contains(PermissionCodes.PagePublish)
+                || User.IsInRole(UserRole.SuperAdmin)
+                || User.IsInRole(UserRole.CollegeAdmin)
+                || User.IsInRole("COLLEGEADMIN");
         }
 
         var page = await _siteService.GetPublicPageBySlugAsync(
