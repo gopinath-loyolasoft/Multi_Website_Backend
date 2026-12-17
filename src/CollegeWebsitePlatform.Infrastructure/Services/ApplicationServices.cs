@@ -2192,7 +2192,8 @@ public class SuperAdminService : ISuperAdminService
         // 5. Create initial CollegeAdmin user & User-Tenant mapping
         var adminUsername = !string.IsNullOrWhiteSpace(request.AdminUsername) ? request.AdminUsername.Trim() : $"{tenantCode.ToLowerInvariant()}-admin";
         var adminEmail = !string.IsNullOrWhiteSpace(request.AdminEmail) ? request.AdminEmail.Trim() : $"admin@{tenantCode.ToLowerInvariant()}.edu";
-        var adminFullName = !string.IsNullOrWhiteSpace(request.AdminFullName) ? request.AdminFullName.Trim() : $"{request.Name} Administrator";
+        var rawAdminFullName = !string.IsNullOrWhiteSpace(request.AdminFullName) ? request.AdminFullName.Trim() : $"{request.Name.Trim()} Administrator";
+        var adminFullName = rawAdminFullName.Length > 255 ? rawAdminFullName[..255].TrimEnd() : rawAdminFullName;
         var passwordHash = BCrypt.Net.BCrypt.HashPassword(!string.IsNullOrWhiteSpace(request.AdminPassword) ? request.AdminPassword : "Admin@123", 12);
 
         var userId = await _userRepo.CreateAsync(tenantId, adminUsername, adminEmail, passwordHash, adminFullName, "CollegeAdmin");
@@ -2353,6 +2354,20 @@ public class SuperAdminService : ISuperAdminService
 
                     // Drop the database
                     await masterConn.ExecuteAsync($"DROP DATABASE IF EXISTS \"{dbName}\";");
+
+                    // Clean up physical uploads folder on disk
+                    try
+                    {
+                        var tenantUploadDir = MediaService.ResolveUploadDirectory(tenant.TenantCode);
+                        if (Directory.Exists(tenantUploadDir))
+                        {
+                            Directory.Delete(tenantUploadDir, recursive: true);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"[DeleteUploadFolder Warning] {ex.Message}");
+                    }
                 }
             }
             catch (Exception ex)
